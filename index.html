@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tribly - Turn first listens into forever fans</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background-color: #000;
+        }
+        
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            z-index: 1;
+            pointer-events: none;
+            background-image: 
+                repeating-radial-gradient(circle at 0 0, transparent 0, #ffffff 1px, transparent 1px, transparent 2px),
+                repeating-radial-gradient(circle at 50% 50%, transparent 0, #ffffff 1px, transparent 1px, transparent 2px);
+            background-size: 50px 50px;
+        }
+        
+        /* All content should be above noise */
+        body > * {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .tribly-purple {
+            color: #a855f7;
+        }
+        
+        .purple-gradient {
+            background: linear-gradient(90deg, #a855f7 0%, #7c3aed 100%);
+        }
+        
+        .purple-gradient-text {
+            background: linear-gradient(90deg, #a855f7 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .purple-gradient-vertical {
+            background: linear-gradient(180deg, #a855f7 0%, #6366f1 100%);
+        }
+        
+        .card-dark {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glow-purple {
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+        }
+        
+        .hover-glow:hover {
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.5);
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #111;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #a855f7;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9333ea;
+        }
+        
+        /* Problem cards enhanced hover effects */
+        .group:hover .group-hover\:scale-110 {
+            transform: scale(1.1);
+        }
+        
+        .group:hover .group-hover\:opacity-40 {
+            opacity: 0.4;
+        }
+        
+        /* Phone animations */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-5px) scale(1.02); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        
+        @keyframes progress {
+            from { width: 0%; }
+            to { width: 35%; }
+        }
+        
+        @keyframes tilt {
+            0%, 100% { transform: perspective(1000px) rotateY(-5deg) rotateX(5deg); }
+            50% { transform: perspective(1000px) rotateY(5deg) rotateX(2deg); }
+        }
+        
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        @keyframes subtleGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        @keyframes gentlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        .shimmer-text {
+            background: linear-gradient(90deg, #fff 0%, #a855f7 50%, #fff 100%);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+        
+        .float-animation {
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        .bounce-animation {
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        .tilt-animation {
+            animation: tilt 6s ease-in-out infinite;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #a855f7, #ec4899);
+            animation: progress 3s ease-out infinite;
+        }
+        
+        .phone-fade-in > * {
+            animation: fadeIn 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .phone-fade-in > *:nth-child(1) { animation-delay: 0.2s; }
+        .phone-fade-in > *:nth-child(2) { animation-delay: 0.4s; }
+        .phone-fade-in > *:nth-child(3) { animation-delay: 0.6s; }
+        .phone-fade-in > *:nth-child(4) { animation-delay: 0.8s; }
+        .phone-fade-in > *:nth-child(5) { animation-delay: 1s; }
+        
+        /* Typing animation styles */
+        .typing-line-1, .typing-line-2 {
+            overflow: hidden;
+            white-space: nowrap;
+            margin: 0;
+            animation: typewriter 2s steps(40, end) forwards;
+        }
+        
+        .typing-line-1 {
+            animation-delay: 0.5s;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+        
+        .typing-line-2 {
+            animation-delay: 2.5s;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+        
+        @keyframes typewriter {
+            0% { width: 0; opacity: 1; }
+            100% { width: 100%; opacity: 1; }
+        }
+        
+        /* Post button pulse */
+        .post-button-pulse {
+            animation: gentlePulse 2s ease-in-out infinite;
+        }
+        
+        /* Toolbar icon hover */
+        .toolbar-icon {
+            transition: transform 0.2s ease, fill 0.2s ease;
+        }
+        
+        .toolbar-icon:hover {
+            transform: scale(1.15);
+        }
+        
+        .toolbar-icon:hover svg {
+            fill: #a855f7;
+        }
+        
+        .toolbar-icon:hover span {
+            color: #a855f7;
+        }
+        
+        /* Subtle glow background */
+        .post-glow-bg {
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, #a855f7, #3b82f6, #a855f7);
+            background-size: 200% 200%;
+            animation: subtleGlow 8s ease infinite;
+            opacity: 0.15;
+            border-radius: 22px;
+            filter: blur(10px);
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Hero Section -->
+    <section class="min-h-[90vh] lg:min-h-screen flex items-center py-12 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+                <div class="fade-in text-center lg:text-left">
+                    <h1 class="text-3xl sm:text-5xl lg:text-7xl font-bold mb-4 sm:mb-6 lg:mb-8 leading-[1.1]">
+                        Turn first listens
+                        <span class="block sm:inline">into <span class="purple-gradient-text">forever fans</span></span>
+                    </h1>
+                    <p class="text-base sm:text-lg lg:text-xl text-gray-400 mb-6 sm:mb-8 lg:mb-10 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                        Swap early access to upcoming music for presaves, emails, and phone numbers
+                    </p>
+                    <div class="flex justify-center lg:justify-start">
+                        <button class="px-6 sm:px-8 py-3 sm:py-4 purple-gradient rounded-full font-semibold text-base sm:text-lg hover-glow transition w-full sm:w-auto max-w-xs">
+                            Launch your first swap free
+                        </button>
+                    </div>
+                    <div class="mt-4 sm:mt-6 text-center lg:text-left">
+                        <p class="text-gray-400 text-xs sm:text-sm relative inline-block">
+                            Join 4,000+ artists growing their fanbase
+                            <svg class="absolute -bottom-1 left-0 w-full" height="6" viewBox="0 0 250 6" preserveAspectRatio="none">
+                                <path d="M2 4 Q30 2 60 3 T120 2.5 T180 3 T248 2" stroke="#a855f7" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6" style="filter: url(#handdrawn)"/>
+                                <defs>
+                                    <filter id="handdrawn">
+                                        <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="1" result="noise" />
+                                        <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.8" />
+                                    </filter>
+                                </defs>
+                            </svg>
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Hero Phone Mockup Placeholder -->
+                <div class="fade-in mt-8 lg:mt-0" style="animation-delay: 0.2s;">
+                    <div class="relative">
+                        <!-- Glow effect behind phone - more subtle -->
+                        <div class="absolute inset-0 bg-gradient-to-r from-purple-600/20 to-pink-600/20 blur-2xl opacity-50 scale-90"></div>
+                        
+                        <div class="relative mx-auto w-64 sm:w-72">
+                            <!-- Phone Frame -->
+                            <div class="bg-black border-4 border-gray-800 rounded-[3rem] p-2 shadow-xl shadow-purple-500/20">
+                                <div class="bg-black rounded-[2.5rem] overflow-hidden">
+                                    
+                                    <!-- Phone Notch -->
+                                    <div class="flex justify-center items-center h-6 bg-black">
+                                        <div class="w-24 sm:w-28 h-5 bg-gray-800 rounded-full flex items-center justify-center">
+                                            <div class="w-3 h-3 bg-gray-600 rounded-full"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Placeholder Content -->
+                                    <div class="h-[400px] sm:h-[450px] flex items-center justify-center bg-black">
+                                        <span class="text-gray-600 text-base">Lottie Animation Placeholder</span>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section class="py-16 sm:py-24">
+        <div class="max-w-6xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16">
+                <div class="inline-block px-6 py-2 rounded-full border border-purple-500/50 bg-purple-500/10 mb-8">
+                    <span class="text-sm uppercase tracking-wider text-purple-400 font-semibold">THE PROBLEM</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl lg:text-6xl font-bold mb-6 sm:mb-8 leading-[1.1]">
+                    What's the point of building
+                    <span class="block">followers if you <span class="purple-gradient-text">can't reach them</span>?</span>
+                </h2>
+                <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto">
+                    You shouldn't have to fight algorithms or advertise to reach the audience you worked to create.
+                </p>
+            </div>
+            
+            <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Problem 1 - Only 10% reach -->
+                <div class="group relative h-full">
+                    <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl blur-xl opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                    <div class="relative bg-gray-900/90 border border-purple-500/20 rounded-2xl px-8 py-12 hover:border-purple-500/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-purple-500/20 h-full flex flex-col items-center justify-center">
+                        <div class="relative mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 blur-xl opacity-50"></div>
+                            <div class="relative w-14 h-14 bg-gradient-to-br from-purple-600/20 to-pink-600/20 rounded-full flex items-center justify-center">
+                                <svg class="w-8 h-8 text-purple-400 animate-pulse" fill="none" stroke="url(#gradient1)" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#a855f7;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-lg sm:text-xl text-gray-200 text-center leading-relaxed">
+                            Only 10% of your followers see your posts on social media.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Problem 2 - No value for fans -->
+                <div class="group relative h-full">
+                    <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl blur-xl opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                    <div class="relative bg-gray-900/90 border border-purple-500/20 rounded-2xl px-8 py-12 hover:border-purple-500/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-purple-500/20 h-full flex flex-col items-center justify-center">
+                        <div class="relative mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 blur-xl opacity-50"></div>
+                            <div class="relative w-14 h-14 bg-gradient-to-br from-purple-600/20 to-pink-600/20 rounded-full flex items-center justify-center">
+                                <svg class="w-8 h-8 text-purple-400 animate-pulse" fill="none" stroke="url(#gradient2)" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="animation-delay: 0.5s">
+                                    <defs>
+                                        <linearGradient id="gradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#a855f7;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+                                    <line x1="6" y1="6" x2="18" y2="18" stroke-width="2" stroke-linecap="round"></line>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-lg sm:text-xl text-gray-200 text-center leading-relaxed">
+                            Fans get nothing out of pre-saving or signing up.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Problem 3 - No ownership -->
+                <div class="group relative h-full">
+                    <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl blur-xl opacity-20 group-hover:opacity-40 transition duration-500"></div>
+                    <div class="relative bg-gray-900/90 border border-purple-500/20 rounded-2xl px-8 py-12 hover:border-purple-500/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-purple-500/20 h-full flex flex-col items-center justify-center">
+                        <div class="relative mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 blur-xl opacity-50"></div>
+                            <div class="relative w-14 h-14 bg-gradient-to-br from-purple-600/20 to-pink-600/20 rounded-full flex items-center justify-center">
+                                <svg class="w-8 h-8 text-purple-400 animate-pulse" fill="none" stroke="url(#gradient3)" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="animation-delay: 1s">
+                                    <defs>
+                                        <linearGradient id="gradient3" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#a855f7;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-lg sm:text-xl text-gray-200 text-center leading-relaxed">
+                            You don't own your fan relationships.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section class="py-16 sm:py-24 purple-gradient-vertical">
+        <div class="max-w-6xl mx-auto px-6 lg:px-8 text-center">
+            <div class="inline-block px-6 py-2 rounded-full border border-white/50 bg-white/10 mb-8">
+                <span class="text-sm uppercase tracking-wider text-white font-semibold">OUR SOLUTION</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl lg:text-6xl font-bold mb-6 sm:mb-8 leading-[1.1]">
+                Use early-access swaps to pull fans<br>off socials into channels you own
+            </h2>
+            <p class="text-lg sm:text-xl max-w-4xl mx-auto opacity-90">
+                Bypass noisy feeds, swap first listens for data, and turn each release into a growth engine.
+            </p>
+        </div>
+    </section>
+
+    <!-- How It Works Section - Vertical Journey -->
+    <section class="py-16 sm:py-24 bg-black">
+        <div class="max-w-6xl mx-auto px-6 lg:px-8">
+            
+            <!-- Step 1 -->
+            <div class="mb-24 sm:mb-32">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="order-2 lg:order-1">
+                        <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-500 rounded-full mb-6 shadow-2xl shadow-purple-600/50">
+                            <span class="text-2xl font-bold text-white">1</span>
+                        </div>
+                        <h3 class="text-3xl sm:text-4xl font-bold mb-4">Create Your Swap</h3>
+                        <p class="text-lg sm:text-xl text-gray-300">
+                            Upload exclusive content that fans unlock with an email, number, or presave. Give them something they actually want - <span class="text-purple-400 font-semibold">early access to your new music</span>.
+                        </p>
+                    </div>
+                    <div class="order-1 lg:order-2 flex items-center justify-center">
+                        <div class="relative">
+                            <!-- Glow effect behind phone -->
+                            <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 blur-3xl opacity-30 scale-110"></div>
+                            
+                            <div class="relative mx-auto w-64 sm:w-72">
+                                <!-- Phone Frame -->
+                                <div class="bg-black border-4 border-gray-800 rounded-[3rem] p-2 shadow-2xl shadow-purple-500/50">
+                                    <div class="bg-black rounded-[2.5rem] overflow-hidden">
+                                        
+                                        <!-- Phone Notch -->
+                                        <div class="flex justify-center items-center h-6 bg-black">
+                                            <div class="w-24 sm:w-28 h-5 bg-gray-800 rounded-full flex items-center justify-center">
+                                                <div class="w-3 h-3 bg-gray-600 rounded-full"></div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Content -->
+                                        <div class="px-4 sm:px-5 py-3 space-y-3 sm:space-y-4 phone-fade-in text-xs sm:text-xs">
+                                            
+                                            <!-- Header -->
+                                            <div class="text-center space-y-1">
+                                                <div class="flex items-center justify-center gap-2 text-white">
+                                                    <span class="font-medium">✨ You've Unlocked Early Access</span>
+                                                </div>
+                                                <p class="text-gray-400 px-2">Enjoy your exclusive first listen!</p>
+                                            </div>
+                                            
+                                            <!-- Album Art -->
+                                            <div class="aspect-square bg-gradient-to-br from-amber-600 to-orange-800 rounded-lg flex items-center justify-center relative overflow-hidden float-animation">
+                                                <img src="https://res.cloudinary.com/duynyjs6q/image/upload/v1754588004/Tank_-_June_2024_25_1_50_oyxuu6.jpg" 
+                                                     alt="Album Art" 
+                                                     class="w-full h-full object-cover">
+                                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                                                <div class="absolute bottom-3 left-0 right-0 text-white text-center">
+                                                    <h3 class="font-semibold text-xs sm:text-sm">Song Title</h3>
+                                                    <p class="text-xs text-gray-300">Artist Name</p>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Player Controls -->
+                                            <div class="flex items-center gap-3">
+                                                <button class="bg-white text-black rounded-full w-8 h-8 sm:w-10 sm:h-10 hover:bg-white/90 flex items-center justify-center shadow-sm transition-colors pulse-animation">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-0.5">
+                                                        <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                                                    </svg>
+                                                </button>
+                                                <div class="flex-1 flex justify-between text-gray-400">
+                                                    <span>0:00</span>
+                                                    <span>1:24</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Call to Action -->
+                                            <div class="space-y-2 sm:space-y-3">
+                                                <h4 class="text-white font-semibold text-xs sm:text-sm text-center">Get the full experience</h4>
+                                                <p class="text-gray-400 text-center">Join my early access channel to:</p>
+                                                
+                                                <div class="space-y-2">
+                                                    <div class="flex items-start gap-2">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-purple-400 mt-0.5 bounce-animation flex-shrink-0">
+                                                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+                                                        </svg>
+                                                        <span class="text-gray-300">Save this song for future listening</span>
+                                                    </div>
+                                                    
+                                                    <div class="flex items-start gap-2">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-purple-400 mt-0.5 bounce-animation flex-shrink-0" style="animation-delay: 0.3s">
+                                                            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
+                                                        </svg>
+                                                        <span class="text-gray-300">Leave a comment I can reply to</span>
+                                                    </div>
+                                                    
+                                                    <div class="flex items-start gap-2">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-purple-400 mt-0.5 bounce-animation flex-shrink-0" style="animation-delay: 0.6s">
+                                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                                        </svg>
+                                                        <span class="text-gray-300">Get early access to all my future releases</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 2 -->
+            <div class="mb-24 sm:mb-32">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="flex items-center justify-center">
+                        <div class="relative">
+                            <!-- Glow effect behind image -->
+                            <div class="absolute inset-0 bg-gradient-to-r from-pink-600 to-purple-600 blur-3xl opacity-20 scale-125"></div>
+                            
+                            <!-- Image at larger size -->
+                            <img 
+                                src="https://triblyproduction.blob.core.windows.net/public-preview/2025/05/post.png" 
+                                alt="Share & Grow Preview"
+                                class="relative w-[400px] h-auto tilt-animation"
+                                style="filter: drop-shadow(0 25px 50px rgba(236, 72, 153, 0.3));"
+                            />
+                        </div>
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-500 rounded-full mb-6 shadow-2xl shadow-purple-600/50">
+                            <span class="text-2xl font-bold text-white">2</span>
+                        </div>
+                        <h3 class="text-3xl sm:text-4xl font-bold mb-4">Share & Grow</h3>
+                        <p class="text-lg sm:text-xl text-gray-300">
+                            Share your link anywhere. Fans get instant access and an invite to join your channel - <span class="text-purple-400 font-semibold">where they can comment, share, and connect</span>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Step 3 -->
+            <div class="mb-24 sm:mb-32">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="order-2 lg:order-1">
+                        <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-500 rounded-full mb-6 shadow-2xl shadow-purple-600/50">
+                            <span class="text-2xl font-bold text-white">3</span>
+                        </div>
+                        <h3 class="text-3xl sm:text-4xl font-bold mb-4">Engage & Notify</h3>
+                        <p class="text-lg sm:text-xl text-gray-300">
+                            Instantly notify your fans when new music drops - <span class="text-purple-400 font-semibold">no algorithms, just direct access</span>.
+                        </p>
+                    </div>
+                    <div class="order-1 lg:order-2 flex items-center justify-center">
+                        <div class="post-container bg-[#1a1a1a] rounded-[20px] w-full max-w-[320px] sm:max-w-[380px] p-3 sm:p-4 shadow-2xl shadow-purple-500/50 relative">
+                            <!-- Subtle animated glow background -->
+                            <div class="post-glow-bg"></div>
+                            
+                            <div class="flex justify-between items-center mb-3 sm:mb-4">
+                                <h2 class="text-white text-base sm:text-lg font-semibold">Create a post</h2>
+                                <button class="bg-transparent border-0 text-white text-xl sm:text-2xl cursor-pointer p-0 w-6 h-6 flex items-center justify-center">×</button>
+                            </div>
+                            
+                            <div class="flex items-center gap-2 mb-3 sm:mb-4">
+                                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden">
+                                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                                </div>
+                                <div class="flex flex-col">
+                                    <div class="text-white text-xs sm:text-sm font-medium">realsethpower</div>
+                                    <div class="text-gray-400 text-xs flex items-center gap-1">
+                                        <span class="text-xs">👤</span>
+                                        Seth Power
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-transparent border-0 text-white text-xs sm:text-sm leading-normal w-full min-h-[60px] sm:min-h-[80px] mb-3 sm:mb-4">
+                                <p class="mb-2 sm:mb-3">So excited to share the release of my new song with you. <span style="color: rgba(147, 197, 253, 0.9); text-decoration: underline; text-underline-offset: 2px; cursor: pointer;">Click here</span> to give it a spin 🎧</p>
+                            </div>
+                            
+                            <div class="flex justify-between items-center pt-2 sm:pt-3 border-t border-gray-700">
+                                <div class="flex gap-1 sm:gap-2">
+                                    <button class="toolbar-icon bg-transparent border-0 cursor-pointer p-1 sm:p-1.5 flex items-center justify-center rounded hover:bg-white/10">
+                                        <svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-5 sm:h-5 fill-gray-400">
+                                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5-7l-3 3.72L9 13l-3 4h12l-4-5z"/>
+                                        </svg>
+                                    </button>
+                                    <button class="toolbar-icon bg-transparent border-0 cursor-pointer p-1 sm:p-1.5 flex items-center justify-center rounded hover:bg-white/10">
+                                        <svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-5 sm:h-5 fill-gray-400">
+                                            <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+                                        </svg>
+                                    </button>
+                                    <button class="toolbar-icon bg-transparent border-0 cursor-pointer p-1 sm:p-1.5 flex items-center justify-center rounded hover:bg-white/10">
+                                        <span class="text-gray-400 text-xs font-medium">GIF</span>
+                                    </button>
+                                </div>
+                                
+                                <div class="flex gap-1 sm:gap-2">
+                                    <button class="toolbar-icon bg-transparent border-0 cursor-pointer p-1 sm:p-1.5 flex items-center justify-center rounded hover:bg-white/10">
+                                        <span class="text-gray-400 text-xs sm:text-sm font-medium">Aa</span>
+                                    </button>
+                                    <button class="toolbar-icon bg-transparent border-0 cursor-pointer p-1 sm:p-1.5 flex items-center justify-center rounded hover:bg-white/10">
+                                        <span class="text-gray-400 text-sm sm:text-base">@</span>
+                                    </button>
+                                    <button class="toolbar-icon bg-transparent border-0 cursor-pointer p-1 sm:p-1.5 flex items-center justify-center rounded hover:bg-white/10">
+                                        <span class="text-gray-400 text-sm sm:text-base">😊</span>
+                                    </button>
+                                </div>
+                                
+                                <button class="post-button-pulse bg-purple-600 text-white border-0 px-4 sm:px-6 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold cursor-pointer hover:bg-purple-700">Post</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- The Result -->
+            <div class="mt-32 sm:mt-40 text-center">
+                <p class="text-lg sm:text-xl text-gray-400">
+                    <span class="font-semibold text-gray-300 block mb-2">The result?</span>
+                    <span class="block">Consistently grow your audience while reactivating your core fanbase.</span>
+                    <span class="relative inline-block mt-2">
+                        Every single time.
+                        <svg class="absolute -bottom-1 left-0 w-full" height="6" viewBox="0 0 200 6" preserveAspectRatio="none">
+                            <path d="M2 4 Q50 2 100 3 T198 2" stroke="#a855f7" stroke-width="2" fill="none" stroke-linecap="round" style="filter: url(#roughPaper)" opacity="0.6"/>
+                            <defs>
+                                <filter id="roughPaper">
+                                    <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" result="noise" />
+                                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.5" />
+                                </filter>
+                            </defs>
+                        </svg>
+                    </span>
+                </p>
+            </div>
+            
+            <!-- CTA Section -->
+            <div class="mt-16 sm:mt-20 text-center relative">
+                <!-- Purple glow background -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div class="w-[600px] h-[400px] bg-gradient-to-r from-purple-600/10 to-pink-600/10 blur-3xl"></div>
+                </div>
+                
+                <div class="relative">
+                    <h2 class="text-3xl sm:text-4xl lg:text-6xl font-bold mb-6 leading-[1.1]">
+                        From first listen to <span class="purple-gradient-text">forever fan</span>
+                        <span class="block">in 3 easy steps</span>
+                    </h2>
+                    <p class="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto mb-10">
+                        Create your first swap in minutes. Own every fan relationship.
+                    </p>
+                    <button class="px-6 sm:px-8 py-3 sm:py-4 purple-gradient rounded-full font-semibold text-base sm:text-lg hover-glow transition">
+                        Start swapping for free
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Artist Testimonials Section -->
+    <section class="py-16 sm:py-24 bg-gray-950">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <p class="text-sm uppercase tracking-wider tribly-purple mb-2">DON'T TAKE IT FROM US</p>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold">Hear what other artists are saying</h2>
+            </div>
+            
+            <div class="relative">
+                <div class="flex gap-4 sm:gap-6 overflow-x-auto pb-6 snap-x">
+                    <!-- Testimonial 1 -->
+                    <div class="flex-none w-72 sm:w-80 snap-start">
+                        <div class="bg-gray-900/50 border border-gray-800 rounded-2xl p-6 h-full">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gray-700 rounded-full mr-4"></div>
+                                <div>
+                                    <h4 class="font-semibold">Josh Westover</h4>
+                                    <p class="text-sm text-gray-400">Artist</p>
+                                </div>
+                            </div>
+                            <h3 class="font-bold mb-2">Added to 80k+ Playlist</h3>
+                            <p class="text-gray-400 text-sm">
+                                "Been using this app for my music - managed to get added to massive playlists with 80k+ followers, honestly so worth it!"
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Testimonial 2 -->
+                    <div class="flex-none w-72 sm:w-80 snap-start">
+                        <div class="bg-gray-900/50 border border-gray-800 rounded-2xl p-6 h-full">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gray-700 rounded-full mr-4"></div>
+                                <div>
+                                    <h4 class="font-semibold">Liv Clark</h4>
+                                    <p class="text-sm text-gray-400">Artist</p>
+                                </div>
+                            </div>
+                            <h3 class="font-bold mb-2">75% Playlist Acceptance Rate</h3>
+                            <p class="text-gray-400 text-sm">
+                                "I was so pleased with my playlisting campaign. 75% acceptance rate which feels like a huge win, especially because this was my first song I have produced, written and sang myself."
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Testimonial 3 -->
+                    <div class="flex-none w-72 sm:w-80 snap-start">
+                        <div class="bg-gray-900/50 border border-gray-800 rounded-2xl p-6 h-full">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gray-700 rounded-full mr-4"></div>
+                                <div>
+                                    <h4 class="font-semibold">Alwysphil</h4>
+                                    <p class="text-sm text-gray-400">Artist</p>
+                                </div>
+                            </div>
+                            <h3 class="font-bold mb-2">New Single Placed</h3>
+                            <p class="text-gray-400 text-sm">
+                                "After weeks of submitting to playlists via different websites and getting no where I tried unihurd music and my new single was placed and listened to"
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Testimonial 4 -->
+                    <div class="flex-none w-72 sm:w-80 snap-start">
+                        <div class="bg-gray-900/50 border border-gray-800 rounded-2xl p-6 h-full">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gray-700 rounded-full mr-4"></div>
+                                <div>
+                                    <h4 class="font-semibold">Mr Eazi</h4>
+                                    <p class="text-sm text-gray-400">Artist</p>
+                                </div>
+                            </div>
+                            <h3 class="font-bold mb-2">Hooked After 30 Seconds</h3>
+                            <p class="text-gray-400 text-sm">
+                                "If a platform claimed to be the marketing tool for independent artists then I should be able to use it. About 30 seconds in and I was hooked. I pitched my 1st song on the platform! Months later and I'm an investor & customer!"
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Testimonial 5 -->
+                    <div class="flex-none w-72 sm:w-80 snap-start">
+                        <div class="bg-gray-900/50 border border-gray-800 rounded-2xl p-6 h-full">
+                            <div class="flex items-center mb-4">
+                                <div class="w-12 h-12 bg-gray-700 rounded-full mr-4"></div>
+                                <div>
+                                    <h4 class="font-semibold">Sam Feldt</h4>
+                                    <p class="text-sm text-gray-400">Artist</p>
+                                </div>
+                            </div>
+                            <h3 class="font-bold mb-2">Empower Artists With Data</h3>
+                            <p class="text-gray-400 text-sm">
+                                "After checking out the product, I very quickly realised this could be the future of music promotion for artists! An all in one solution marketing solution, using data to empower artists with smarter marketing decisions - this is cool."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Section - Final CTA -->
+    <section class="py-16 sm:py-24 purple-gradient-vertical">
+        <div class="max-w-6xl mx-auto px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl sm:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 leading-[1.1]">
+                    Build your own platform.
+                    <span class="block">Not someone else's.</span>
+                </h2>
+                <p class="text-lg sm:text-xl text-white/90 mb-8 sm:mb-12">
+                    Make clicks from fans work for you, not for other platforms.
+                </p>
+                
+                <button class="px-6 sm:px-8 py-3 sm:py-4 bg-white text-black rounded-full font-bold text-base sm:text-lg hover:bg-gray-100 transition w-full sm:w-auto max-w-xs mx-auto">
+                    Get Started for Free
+                </button>
+                
+                <p class="mt-8 text-sm text-white/70">
+                    Want to stay in the know? 
+                    <a href="https://tribly-newsletter-960052.beehiiv.com/subscribe" class="text-white underline hover:no-underline">Join our newsletter →</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Add fade-in animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'all 0.8s ease-out';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
